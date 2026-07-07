@@ -4,7 +4,7 @@ import torch.nn.functional as F
 import timm
 
 class DinoV2MemoryEnhancer(nn.Module):
-    def __init__(self, dinov2_model_name='vit_small_patch14_dinov2', key_dim=64):
+    def __init__(self, dinov2_model_name='vit_small_patch14_dinov2.lvd142m', key_dim=64):
         """
         DINOv2 Memory Enhancer for Pipeline 2.
         Fuses DINOv2 visual features with the tracker's (Cutie's) visual keys.

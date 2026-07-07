@@ -43,15 +43,15 @@ class CUTIE(nn.Module):
             self.object_summarizer = ObjectSummarizer(model_cfg)
         self.aux_computer = AuxComputer(cfg)
 
+        self.register_buffer("pixel_mean", torch.Tensor(model_cfg.pixel_mean).view(-1, 1, 1), False)
+        self.register_buffer("pixel_std", torch.Tensor(model_cfg.pixel_std).view(-1, 1, 1), False)
+
         # DINOv2 Memory Enhancement (Pipeline 2)
         self.use_dinov2_memory_enhancement = getattr(model_cfg, "use_dinov2_memory_enhancement", True)
         if self.use_dinov2_memory_enhancement:
             from pipelines.pipeline2 import DinoV2MemoryEnhancer
             self.dinov2_memory_enhancer = DinoV2MemoryEnhancer(dinov2_model_name='vit_small_patch14_dinov2.lvd142m', key_dim=self.key_dim)
             self.dinov2_memory_enhancer = self.dinov2_memory_enhancer.to(self.device)
-
-        self.register_buffer("pixel_mean", torch.Tensor(model_cfg.pixel_mean).view(-1, 1, 1), False)
-        self.register_buffer("pixel_std", torch.Tensor(model_cfg.pixel_std).view(-1, 1, 1), False)
 
     def _get_others(self, masks: torch.Tensor) -> torch.Tensor:
         # for each object, return the sum of masks of all other objects

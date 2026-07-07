@@ -16,13 +16,14 @@ class DinoV2MemoryEnhancer(nn.Module):
         super(DinoV2MemoryEnhancer, self).__init__()
         print(f"Initializing DINOv2 Memory Enhancer: {dinov2_model_name}")
         
-        # 1. Load DINOv2 model
-        self.dinov2 = timm.create_model(dinov2_model_name, pretrained=True)
+        # 1. Load DINOv2 model via torch.hub (independent of local timm version)
+        print("Loading DINOv2 model via torch.hub: facebookresearch/dinov2 -> dinov2_vits14")
+        self.dinov2 = torch.hub.load('facebookresearch/dinov2', 'dinov2_vits14')
         # Freeze DINOv2 weights to avoid backpropagation overhead
         for param in self.dinov2.parameters():
             param.requires_grad = False
             
-        dinov2_embed_dim = self.dinov2.embed_dim # 384 for vit_small, 768 for vit_base
+        dinov2_embed_dim = getattr(self.dinov2, 'embed_dim', 384) # 384 for vit_small
         
         # 2. Orthogonal projection layer to align DINOv2 feature dimensions to key_dim
         # Orthogonal initialization preserves distances and semantic structures in visual affinity calculations
@@ -56,7 +57,10 @@ class DinoV2MemoryEnhancer(nn.Module):
         
         with torch.no_grad():
             features = self.dinov2.forward_features(dino_in)
-            patch_features = features[:, 1:, :] # shape [B, N, C]
+            if isinstance(features, dict):
+                patch_features = features["x_norm_patchtokens"]
+            else:
+                patch_features = features[:, 1:, :] # fallback if it returns a tensor
             
         B_d, N_d, C_d = patch_features.shape
         grid_size = int(N_d ** 0.5)

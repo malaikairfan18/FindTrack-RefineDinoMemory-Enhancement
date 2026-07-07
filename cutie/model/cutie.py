@@ -47,7 +47,7 @@ class CUTIE(nn.Module):
         self.use_dinov2_memory_enhancement = getattr(model_cfg, "use_dinov2_memory_enhancement", True)
         if self.use_dinov2_memory_enhancement:
             from pipelines.pipeline2 import DinoV2MemoryEnhancer
-            self.dinov2_memory_enhancer = DinoV2MemoryEnhancer(key_dim=self.key_dim)
+            self.dinov2_memory_enhancer = DinoV2MemoryEnhancer(dinov2_model_name='vit_small_patch14_dinov2.lvd142m', key_dim=self.key_dim)
             self.dinov2_memory_enhancer = self.dinov2_memory_enhancer.to(self.device)
 
         self.register_buffer("pixel_mean", torch.Tensor(model_cfg.pixel_mean).view(-1, 1, 1), False)
